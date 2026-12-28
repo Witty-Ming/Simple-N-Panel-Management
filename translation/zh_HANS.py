@@ -1,4 +1,4 @@
-"""Simplified Chinese catalog for Simple N-Panel Management 1.0.0."""
+"""Simplified Chinese catalog for Simple N-Panel Management 1.0.1."""
 
 # English keys are stable interface sources; values are reviewed Simplified Chinese translations.
 data = {' · Customized {}': ' · 自定义 {}',
@@ -50,11 +50,11 @@ data = {' · Customized {}': ' · 自定义 {}',
  'Completed': '已完成',
  'Configuration': '配置',
  'Configuration exported (revision {})': '已导出配置（版本 {}）',
- 'Configuration format is not V1.0.0 (format={!r})': '配置格式不是 V1.0.0（format={!r}）',
+ 'Configuration format is not V1.0.1 (format={!r})': '配置格式不是 V1.0.1（format={!r}）',
  'Configuration imported': '已导入配置',
  'Configuration revision is out of the allowed range': '配置版本号超出允许范围',
  'Configuration top level is not a JSON object': '配置顶层不是 JSON 对象',
- 'Copied V1.0.0 diagnostic information': '已复制 V1.0.0 诊断信息',
+ 'Copied V1.0.1 diagnostic information': '已复制 V1.0.1 诊断信息',
  'Copy Diagnostic Info': '复制诊断信息',
  'Copy Diagnostics': '复制诊断',
  'Copy failed: {}': '复制失败：{}',
@@ -144,7 +144,7 @@ data = {' · Customized {}': ' · 自定义 {}',
  'Inactive add-ons': '停用插件',
  'Included: shown in the launcher': '已纳入：在启动器显示',
  'Incompatible': '不兼容',
- 'Initializing V1.0.0…': 'V1.0.0 正在初始化…',
+ 'Initializing V1.0.1…': 'V1.0.1 正在初始化…',
  'Invalid inactive add-on list format': '清单格式不正确',
  'Invalid profile index': '无效的方案编号',
  'Last Sync Issue': '最近一次同步问题',
@@ -164,8 +164,8 @@ data = {' · Customized {}': ' · 自定义 {}',
  'Leave blank to restore the original name.': '留空可恢复原名',
  'Leave settings and return to the add-on launcher.': '离开设置，回到插件启动器',
  'Legacy V3.0 configuration fully backed up to {}': '旧 V3.0 配置已完整备份为 {}',
- 'Loaded legacy launcher configuration; saving will upgrade it to format V1.0.0, keeping the old file as the previous version.': '已读取旧版启动器配置；保存时升级为 '
-                                                                                                                                 'V1.0.0 '
+ 'Loaded legacy launcher configuration; saving will upgrade it to format V1.0.1, keeping the old file as the previous version.': '已读取旧版启动器配置；保存时升级为 '
+                                                                                                                                 'V1.0.1 '
                                                                                                                                  '格式，旧文件保留为上一份。',
  'Maintenance': '维护',
  'Manage Add-ons · Enable/Disable on Left · Show/Exclude on Right': '管理插件 · 左端启停 · 尾端显示 / 排除',
@@ -217,7 +217,7 @@ data = {' · Customized {}': ' · 自定义 {}',
  'Rescan, or enable V3 management for add-ons in Settings.': '可重新扫描，或在设置中勾选由 V3 管理。',
  'Reset': '重置',
  'Reset All Settings': '重置所有设置',
- 'Reset to V1.0.0; the previous configuration can still be restored': '已重置 V1.0.0；上一份配置仍可撤回',
+ 'Reset to V1.0.1; the previous configuration can still be restored': '已重置 V1.0.1；上一份配置仍可撤回',
  'Restore All Add-on Panels': '恢复所有插件的原生面板',
  'Restore All to Native': '全部恢复原生',
  'Restore Defaults': '恢复默认',

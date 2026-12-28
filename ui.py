@@ -1,4 +1,4 @@
-"""V1.0.0 interface: compact launcher, per-row enable/disable and visibility controls, settings, and on-demand add-on access."""
+"""V1.0.1 interface: compact launcher, per-row enable/disable and visibility controls, settings, and on-demand add-on access."""
 import bpy
 from bpy.app.translations import pgettext_iface as iface_
 
@@ -172,7 +172,7 @@ def _draw_settings(layout, props, surface, width):
 def _draw(surface, layout, context):
     props = engine.props(context)
     if props is None:
-        layout.label(text=iface_("Initializing V1.0.0…"), icon='TIME')
+        layout.label(text=iface_("Initializing V1.0.1…"), icon='TIME')
         return
     if _surface_in(props, surface):
         _draw_settings(layout, props, surface, int(getattr(getattr(context, "region", None), "width", 340) or 340))

@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 id = "panel_manager_v3"
 name = "Simple N-Panel Management"
-version = "1.0.0"
+version = "1.0.1"
 tagline = "Compact icon launcher for side-panel add-ons on demand"
 maintainer = "WittyMing"
 type = "add-on"

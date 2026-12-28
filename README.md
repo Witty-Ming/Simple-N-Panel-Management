@@ -2,7 +2,7 @@
 
 A compact icon launcher for third-party add-on side panels in Blender. It brings frequently used N-panel entries into a tidy, customizable grid and opens a managed panel only when you select it, reducing sidebar clutter and making add-ons quicker to reach.
 
-**Version:** 1.0.0 · **Author / Maintainer:** WittyMing · **License:** GPL-3.0-or-later
+**Version:** 1.0.1 · **Author / Maintainer:** WittyMing · **License:** GPL-3.0-or-later
 
 **Languages:** [English](#english) · [简体中文](#简体中文)
 
@@ -47,12 +47,12 @@ The launcher manages third-party add-ons and intentionally excludes Blender's ow
 
 ### Installation
 
-1. Open the [latest release](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest) and download `panel_manager_v3-1.0.0.zip`. Do not extract it manually.
+1. Open the [latest release](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest) and download `panel_manager_v3-1.0.1.zip`. Do not extract it manually.
 2. In Blender, open **Preferences → Get Extensions** and choose **Install from Disk** from the top-right menu. Select the downloaded ZIP.
 3. Enable **Simple N-Panel Management** under **Preferences → Add-ons** if it is not already enabled, then save your preferences.
 4. In the 3D Viewport, press `N` to open the sidebar and select **Simple N-Panel Management**.
 
-This release retains version **1.0.0**, extension ID `panel_manager_v3`, and configuration format 6. A rebuilt `1.0.0` package includes fixes for stale entries from deleted add-ons, a more resilient background source-watch timer, and premature name confirmation in the arrangement editor. While the native name-input field is active, Backspace and other editing keys are left to that field, and pointer motion no longer confirms the edit. Because its version number is unchanged, an earlier `1.0.0` build will not be identified by automatic updates. Save your work, quit Blender completely, and install the rebuilt ZIP. Do not overwrite files in a running Blender process or enable two copies of the extension at once.
+Version **1.0.1** includes fixes for stale entries from deleted add-ons, a more resilient background source-watch timer, and delayed confirmation in the arrangement editor's name fields. While the native name-input field is active, Backspace and other editing keys are left to that field, and pointer motion does not confirm the edit. The extension ID `panel_manager_v3` and configuration format 6 remain unchanged. Save your work, quit Blender completely, then install `panel_manager_v3-1.0.1.zip` to replace an older version. Do not overwrite files in a running Blender process or enable two copies of the extension at once.
 
 If you are migrating from an older extension build or the legacy add-on installation, disable the old installation before enabling this package. Existing valid settings are retained; obsolete settings are cleaned during synchronization.
 
@@ -144,12 +144,12 @@ Simple N-Panel Management 是一款适用于 Blender **3D 视图、节点编辑�
 
 ### 安装
 
-1. 打开[最新发布版本](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest)，下载 `panel_manager_v3-1.0.0.zip`，不要自行解压。
+1. 打开[最新发布版本](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest)，下载 `panel_manager_v3-1.0.1.zip`，不要自行解压。
 2. 在 Blender 中进入 **偏好设置 → 获取扩展**，点击右上角菜单中的 **从磁盘安装**，选择下载的 ZIP。
 3. 如有需要，在 **偏好设置 → 插件** 中启用 **Simple N-Panel Management**，并保存偏好设置。
 4. 在 3D 视图按 `N` 打开侧栏，点击 **Simple N-Panel Management** 标签即可使用。
 
-本次发布版本号仍为 **1.0.0**，扩展 ID `panel_manager_v3` 和配置格式 6 不变。重新构建的 `1.0.0` 包包含已删除插件失效条目清理、后台源监视计时器，以及布置界面名称编辑被提前确认的修复。原生名称输入框启用时，退格等编辑按键交由该输入框处理，指针移动不再触发确认。由于版本号未变，自动更新不会识别较早构建的 `1.0.0`。请先保存工程、完全退出 Blender，再安装重建后的 ZIP；不要在运行中的 Blender 上直接覆盖文件，也不要同时启用两份本扩展。
+**1.0.1** 版包含已删除插件失效条目清理、更稳健的后台源监视计时器，以及布置界面名称输入等待确认的修复。原生名称输入框启用时，退格等编辑按键交由该输入框处理，指针移动不会触发确认。扩展 ID `panel_manager_v3` 和配置格式 6 保持不变。请先保存工程、完全退出 Blender，再安装 `panel_manager_v3-1.0.1.zip` 替换旧版本；不要在运行中的 Blender 上直接覆盖文件，也不要同时启用两份本扩展。
 
 如果从较早的扩展版本或传统插件安装迁移，请先停用旧安装，再启用本包。原有有效设置会保留，失效设置会在同步时清理。
 

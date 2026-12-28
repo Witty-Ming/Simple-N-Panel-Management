@@ -1,4 +1,4 @@
-"""UI actions for V1.0.0. Persistent state and failure rollback are handled by runtime transactions."""
+"""UI actions for V1.0.1. Persistent state and failure rollback are handled by runtime transactions."""
 import json
 
 import bpy
@@ -422,7 +422,7 @@ class PM3_OT_copy_diagnostics(bpy.types.Operator):
             context.window_manager.clipboard = text
         except Exception as exc:
             return _finish(self, False, iface_("Copy failed: {}").format(exc))
-        return _finish(self, True, iface_("Copied V1.0.0 diagnostic information"))
+        return _finish(self, True, iface_("Copied V1.0.1 diagnostic information"))
 
 
 CLASSES = (

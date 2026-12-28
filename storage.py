@@ -1,4 +1,4 @@
-"""Intent configuration for V1.0.0: managed scope, launcher order, labels, and icons.
+"""Intent configuration for V1.0.1: managed scope, launcher order, labels, and icons.
 
 RNA only mirrors the control surface. No UI controls or executable objects are stored here.
 """
@@ -173,7 +173,7 @@ def normalize_document(raw):
         raw["format"] = FORMAT
         fmt = FORMAT
     if isinstance(fmt, bool) or fmt != FORMAT:
-        raise ValueError(iface_("Configuration format is not V1.0.0 (format={!r})").format(fmt))
+        raise ValueError(iface_("Configuration format is not V1.0.1 (format={!r})").format(fmt))
     revision = _integer(raw.get("revision", 0), "revision", MAX_REVISION)
     settings = raw.get("settings", {})
     if not isinstance(settings, dict):
@@ -277,7 +277,7 @@ class Storage:
                 return None
             doc = normalize_document(raw)
             if raw.get("format") in (4, 5):
-                self.notes.append(iface_("Loaded legacy launcher configuration; saving will upgrade it to format V1.0.0, keeping the old file as the previous version."))
+                self.notes.append(iface_("Loaded legacy launcher configuration; saving will upgrade it to format V1.0.1, keeping the old file as the previous version."))
             return doc
         except Exception as exc:
             saved = self._backup_path(self.current, "corrupt")

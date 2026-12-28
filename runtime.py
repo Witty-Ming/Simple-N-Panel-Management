@@ -1,4 +1,4 @@
-"""V1.0.0 runtime: enable or disable add-ons and take panels over on demand; the persistent launcher only changes presentation.
+"""V1.0.1 runtime: enable or disable add-ons and take panels over on demand; the persistent launcher only changes presentation.
 
 The original classes of managed add-ons are actually suspended, but proxies are registered only for the add-on selected in the current editor area.
 Built-in Blender panels are not treated as sources; QAddons' pure property registration hooks are inherited by the proxies. Excluding an add-on restores its native panels; shutting down the manager returns every original class it still suspended.
@@ -1316,7 +1316,7 @@ class Engine:
         return self._commit(target, context, report=iface_("Profile deleted: {}").format(removed["name"]))
 
     def reset_defaults(self, props=None, context=None):
-        return self._commit(storage.default_document(), context, report=iface_("Reset to V1.0.0; the previous configuration can still be restored"))
+        return self._commit(storage.default_document(), context, report=iface_("Reset to V1.0.1; the previous configuration can still be restored"))
 
     def restore_previous(self, props=None, context=None):
         previous = self.storage_for().load_previous()
@@ -1352,7 +1352,7 @@ class Engine:
         owner_keys = set(self._owner_meta) | set(self._doc["excluded"]) | set(self._doc["favorites"]) | set(self._doc["hidden"]) | set(self._doc["appearance"])
         return {
             "product": "panel_manager_v3",
-            "version": "1.0.0",
+            "version": "1.0.1",
             "format": self._doc["format"],
             "revision": self._doc["revision"],
             "engine_enabled": self._doc["settings"]["engine_enabled"],

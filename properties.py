@@ -1,4 +1,4 @@
-"""Control-surface mirror for V1.0.0. Runtime reconciles all real state; RNA is not persisted separately."""
+"""Control-surface mirror for V1.0.1. Runtime reconciles all real state; RNA is not persisted separately."""
 from functools import lru_cache
 
 import bpy

@@ -1,4 +1,4 @@
-"""V1.0.1 interface: compact launcher, per-row enable/disable and visibility controls, settings, and on-demand add-on access."""
+"""V1.0.2 interface: compact launcher, per-row enable/disable and visibility controls, settings, and on-demand add-on access."""
 import bpy
 from bpy.app.translations import pgettext_iface as iface_
 
@@ -106,17 +106,6 @@ def _draw_settings(layout, props, surface, width):
             box.label(text=iface_("Hidden: not shown in the launcher"), icon='HIDE_ON')
         else:
             box.label(text=iface_("Included: shown in the launcher"), icon='CHECKMARK')
-        col = box.column(align=True)
-        if chosen.managed:
-            eye = col.row(align=True)
-            eye.enabled = chosen.enabled
-            op = eye.operator("panel_manager_v3.toggle_visible", text=iface_("Show in Launcher"), icon='HIDE_OFF' if not chosen.hidden else 'HIDE_ON', depress=not chosen.hidden)
-            op.key = chosen.key
-            op = col.operator("panel_manager_v3.toggle_managed", text=iface_("Exclude and Restore Native"), icon='CANCEL')
-            op.key = chosen.key
-        else:
-            op = col.operator("panel_manager_v3.toggle_managed", text=iface_("Manage Again (Return to Launcher)"), icon='CHECKMARK')
-            op.key = chosen.key
         row = box.row(align=True)
         row.scale_y = 1.15
         edit_row = row.row(align=True)
@@ -172,7 +161,7 @@ def _draw_settings(layout, props, surface, width):
 def _draw(surface, layout, context):
     props = engine.props(context)
     if props is None:
-        layout.label(text=iface_("Initializing V1.0.1…"), icon='TIME')
+        layout.label(text=iface_("Initializing V1.0.2…"), icon='TIME')
         return
     if _surface_in(props, surface):
         _draw_settings(layout, props, surface, int(getattr(getattr(context, "region", None), "width", 340) or 340))

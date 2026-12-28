@@ -2,7 +2,7 @@
 
 A compact icon launcher for third-party add-on side panels in Blender. It brings frequently used N-panel entries into a tidy, customizable grid and opens a managed panel only when you select it, reducing sidebar clutter and making add-ons quicker to reach.
 
-**Version:** 1.0.1 · **Author / Maintainer:** WittyMing · **License:** GPL-3.0-or-later
+**Version:** 1.0.2 · **Author / Maintainer:** WittyMing · **License:** GPL-3.0-or-later
 
 **Languages:** [English](#english) · [简体中文](#简体中文)
 
@@ -47,12 +47,12 @@ The launcher manages third-party add-ons and intentionally excludes Blender's ow
 
 ### Installation
 
-1. Open the [latest release](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest) and download `panel_manager_v3-1.0.1.zip`. Do not extract it manually.
+1. Open the [latest release](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest) and download `panel_manager_v3-1.0.2.zip`. Do not extract it manually.
 2. In Blender, open **Preferences → Get Extensions** and choose **Install from Disk** from the top-right menu. Select the downloaded ZIP.
 3. Enable **Simple N-Panel Management** under **Preferences → Add-ons** if it is not already enabled, then save your preferences.
-4. In the 3D Viewport, press `N` to open the sidebar and select **Simple N-Panel Management**.
+4. In the 3D Viewport, press `N` to open the sidebar and select **Simple N-Panel**. The shorter Chinese label **简易 N 面板** appears in the Chinese interface; the add-on name remains **Simple N-Panel Management**.
 
-Version **1.0.1** includes fixes for stale entries from deleted add-ons, a more resilient background source-watch timer, and delayed confirmation in the arrangement editor's name fields. While the native name-input field is active, Backspace and other editing keys are left to that field, and pointer motion does not confirm the edit. The extension ID `panel_manager_v3` and configuration format 6 remain unchanged. Save your work, quit Blender completely, then install `panel_manager_v3-1.0.1.zip` to replace an older version. Do not overwrite files in a running Blender process or enable two copies of the extension at once.
+Version **1.0.2** removes the duplicate text buttons below the settings list, keeping visibility and management controls on each row, and shortens the sidebar tab to **Simple N-Panel** in English or **简易 N 面板** in Chinese. The extension ID `panel_manager_v3`, configuration format 6, and existing settings remain unchanged. Save your work, quit Blender completely, then install `panel_manager_v3-1.0.2.zip` to replace an older version. Do not overwrite files in a running Blender process or enable two copies of the extension at once.
 
 If you are migrating from an older extension build or the legacy add-on installation, disable the old installation before enabling this package. Existing valid settings are retained; obsolete settings are cleaned during synchronization.
 
@@ -62,7 +62,7 @@ If you are migrating from an older extension build or the legacy add-on installa
 - **Rescan:** use the circular-arrow icon in the launcher header to rediscover add-ons and reflect enable/disable or registration changes while retaining valid slots and appearance settings.
 - **Arrange:** use the A→Z icon to open the self-drawn arrangement card. Click to select, drag past the threshold to reorder, scroll or drag near an edge to navigate long lists, drag the left border to adjust width, right-click for appearance options, and double-click to rename or change the icon. Press `Esc` or **Done** to finish; cancelling a drag leaves the saved order unchanged.
 - **Change appearance:** rename an entry or choose a different native Blender icon from the icon grid. For inline renaming, `Enter` confirms and `Esc` cancels. In the appearance card, commit changes with **Save**; previews are not applied until saved.
-- **Settings:** use the gear icon to manage individual add-ons. The per-row controls distinguish:
+- **Settings:** use the gear icon to manage individual add-ons. Use the eye and cross/check icons at the right of each row; changes apply to that row directly. The per-row controls distinguish:
   - **Disable:** actually disables the add-on through Blender and records it in the inactive list so it can be enabled again later.
   - **Hide:** keeps the add-on enabled and managed but removes its launcher entry; hidden items can be restored.
   - **Exclude:** returns the add-on to its own native panel and stops managing it without disabling or uninstalling it. Including it again brings back a still-enabled add-on.
@@ -144,12 +144,12 @@ Simple N-Panel Management 是一款适用于 Blender **3D 视图、节点编辑�
 
 ### 安装
 
-1. 打开[最新发布版本](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest)，下载 `panel_manager_v3-1.0.1.zip`，不要自行解压。
+1. 打开[最新发布版本](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest)，下载 `panel_manager_v3-1.0.2.zip`，不要自行解压。
 2. 在 Blender 中进入 **偏好设置 → 获取扩展**，点击右上角菜单中的 **从磁盘安装**，选择下载的 ZIP。
 3. 如有需要，在 **偏好设置 → 插件** 中启用 **Simple N-Panel Management**，并保存偏好设置。
-4. 在 3D 视图按 `N` 打开侧栏，点击 **Simple N-Panel Management** 标签即可使用。
+4. 在 3D 视图按 `N` 打开侧栏，点击 **简易 N 面板**（英文界面为 **Simple N-Panel**）标签即可使用。插件全名保持 **Simple N-Panel Management** 不变。
 
-**1.0.1** 版包含已删除插件失效条目清理、更稳健的后台源监视计时器，以及布置界面名称输入等待确认的修复。原生名称输入框启用时，退格等编辑按键交由该输入框处理，指针移动不会触发确认。扩展 ID `panel_manager_v3` 和配置格式 6 保持不变。请先保存工程、完全退出 Blender，再安装 `panel_manager_v3-1.0.1.zip` 替换旧版本；不要在运行中的 Blender 上直接覆盖文件，也不要同时启用两份本扩展。
+**1.0.2** 版移除了设置列表下方重复的整行文字按钮，将显示和托管控制保留在各行右侧；同时将侧栏标签精简为英文 **Simple N-Panel**、中文 **简易 N 面板**。扩展 ID `panel_manager_v3`、配置格式 6 和已有设置保持不变。请先保存工程、完全退出 Blender，再安装 `panel_manager_v3-1.0.2.zip` 替换旧版本；不要在运行中的 Blender 上直接覆盖文件，也不要同时启用两份本扩展。
 
 如果从较早的扩展版本或传统插件安装迁移，请先停用旧安装，再启用本包。原有有效设置会保留，失效设置会在同步时清理。
 
@@ -159,7 +159,7 @@ Simple N-Panel Management 是一款适用于 Blender **3D 视图、节点编辑�
 - **重新扫描**：点击标题栏的环形箭头，重新发现插件并反映启停或注册变化，同时保留仍有效的槽位和外观设置。
 - **布置**：点击 A→Z 图标打开自绘布置卡片。单击选中，拖过阈值后排序；用滚轮或拖到上下边缘滚动长列表；拖动左边框调宽；右键打开外观选项，双击可改名或更换图标。按 `Esc` 或 **完成**退出；取消尚未提交的拖动不会改写已保存顺序。
 - **修改外观**：可以改名，也可以从原生图标网格选择其他 Blender 图标。行内改名按 `Enter` 确认、按 `Esc` 取消；外观卡中的选择只更新预览，须点击 **保存**才生效。
-- **设置**：点击齿轮图标逐行管理第三方插件。注意三种操作的区别：
+- **设置**：点击齿轮图标逐行管理第三方插件。直接点击每行右侧的眼睛和叉号／对勾图标即可作用于该行；列表下方不再重复显示整行文字按钮。注意三种操作的区别：
   - **关闭**：通过 Blender 真实停用该插件，并记入停用列表，之后可再次启用。
   - **隐藏**：插件仍启用并受本插件管理，只是不显示启动器入口，可恢复显示。
   - **排除**：把插件归还原生面板并退出托管，但不会关闭或卸载；重新纳入后，如果插件仍启用就回到启动器。

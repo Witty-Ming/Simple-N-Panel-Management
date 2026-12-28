@@ -1,10 +1,10 @@
-"""Simple N-Panel Management 1.0.1: a compact launcher, custom appearance and on-demand panel takeover."""
+"""Simple N-Panel Management 1.0.2: a compact launcher, custom appearance and on-demand panel takeover."""
 bl_info = {
     "name": "Simple N-Panel Management",
     "author": "WittyMing",
-    "version": (1, 0, 1),
+    "version": (1, 0, 2),
     "blender": (4, 2, 0),
-    "location": "Sidebar in 3D Viewport / Node Editor / Image Editor > Simple N-Panel Management",
+    "location": "Sidebar in 3D Viewport / Node Editor / Image Editor > Simple N-Panel",
     "description": "Compact icon launcher for side-panel add-ons on demand",
     "category": "Interface",
 }

@@ -1,4 +1,4 @@
-"""V1.0.2 runtime: enable or disable add-ons and take panels over on demand; the persistent launcher only changes presentation.
+"""V1.0.3 runtime: enable or disable add-ons and take panels over on demand, with independent node-editor selections; the persistent launcher only changes presentation.
 
 The original classes of managed add-ons are actually suspended, but proxies are registered only for the add-on selected in the current editor area.
 Built-in Blender panels are not treated as sources; QAddons' pure property registration hooks are inherited by the proxies. Excluding an add-on restores its native panels; shutting down the manager returns every original class it still suspended.
@@ -23,6 +23,20 @@ PROTECTED = {"panel_manager", "panel_manager_v2", "panel_manager_v3", __package_
 INTERNAL_PREFIXES = ("bpy.", "bpy_types", "_bpy", "rna_", "bpy.app", "bpy.app.handlers", "bpy_extras")
 NATIVE_MODULE_PREFIX = "bl_ui."
 PANEL_CATEGORY = "Simple N-Panel"
+
+
+def _context_tree_type(context=None):
+    context = context or bpy.context
+    area = getattr(context, "area", None)
+    area_type = str(getattr(area, "type", "") or "")
+    if area is not None and area_type and area_type != "NODE_EDITOR":
+        return ""
+    space = getattr(context, "space_data", None)
+    if space is None or not hasattr(space, "tree_type"):
+        spaces = getattr(area, "spaces", None) if area is not None else None
+        space = getattr(spaces, "active", None) if spaces is not None else None
+    tree = str(getattr(space, "tree_type", "") or "")
+    return tree if tree in storage.NODE_TREE_TYPES else ""
 
 
 def _ui_locale():
@@ -193,6 +207,7 @@ class Adapter:
     depth: int = 0
     order_hint: int = 0
     registered: bool = False
+    allowed_trees: tuple = ()
 
 
 class Engine:
@@ -252,6 +267,52 @@ class Engine:
         if len(title) > 64:
             title = title[:63] + "…"
         return title or owner
+
+    def _definition_available(self, info, context, tree_type):
+        seen = set()
+        current = info
+        while current is not None and current.key not in seen:
+            seen.add(current.key)
+            record = self._shadowed.get(current.key)
+            poll = None
+            if record is not None and record.get("cls") is current.cls and not record.get("released"):
+                poll = record.get("saved")
+            else:
+                poll = getattr(current.cls, "poll", None)
+            if poll is not None:
+                try:
+                    if not bool(poll(context)):
+                        return False
+                except Exception:
+                    return False
+            if current.space != "NODE_EDITOR":
+                return True
+            parent = self._defs.get(current.parent_key) if current.parent_key else None
+            current = parent if parent is not None and parent.owner == current.owner else None
+        return current is None and (tree_type in storage.NODE_TREE_TYPES)
+
+    def _owner_available(self, key, surface, context=None, tree_type=None):
+        meta = self._owner_meta.get(key)
+        if meta is None or surface not in meta["surfaces"]:
+            return False
+        if surface != "NODE_EDITOR":
+            return True
+        context = context or bpy.context
+        tree = tree_type if tree_type is not None else _context_tree_type(context)
+        if tree not in storage.NODE_TREE_TYPES:
+            return False
+        return any(self._definition_available(info, context, tree) for info in self._defs.values()
+                   if info.owner == key and info.space == surface)
+
+    def _editor_target(self, surface, context=None, tree_type=None):
+        if surface == "NODE_EDITOR":
+            tree = tree_type if tree_type is not None else _context_tree_type(context)
+            if tree in storage.NODE_TREE_TYPES:
+                return storage.node_target(tree), iface_(storage.NODE_TREE_NAMES[tree])
+            return "", ""
+        if surface in storage.SURFACES:
+            return surface, iface_(storage.SURFACE_NAMES[surface])
+        return "", ""
 
     def _discover(self, context=None, refresh_catalog=False):
         installed = _available_modules(refresh=refresh_catalog)
@@ -315,7 +376,8 @@ class Engine:
                 region = str(getattr(cls, "bl_region_type", "") or "")
                 raw_category = str(getattr(cls, "bl_category", "") or "").strip()
                 parent_raw = str(getattr(cls, "bl_parent_id", "") or "")
-                label = " ".join(str(getattr(cls, "bl_label", "") or cls.__name__).split())
+                raw_label = getattr(cls, "bl_label", "")
+                label = " ".join(str(raw_label).split()) if raw_label else ""
                 reason = ""
                 custom_hooks = any(hook in cls.__dict__ for hook in ("register", "unregister", "__init_subclass__"))
                 if region != "UI":
@@ -512,12 +574,14 @@ class Engine:
         return "PM3_PT_" + hashlib.sha1(key.encode("utf-8")).hexdigest()[:16].upper()
 
     @staticmethod
-    def _signature(info):
-        return (id(info.cls), info.owner, info.space, info.parent_key, info.label, info.order_hint, _ui_locale())
+    def _signature(info, allowed_trees=()):
+        trees = tuple(allowed_trees) if info.space == "NODE_EDITOR" else ()
+        return (id(info.cls), info.owner, info.space, info.parent_key, info.label, info.order_hint, _ui_locale(), trees)
 
-    def _make_adapter(self, info, record, desired_keys):
+    def _make_adapter(self, info, record, desired_keys, allowed_trees=()):
         saved_poll = record["saved"]
         key = info.key
+        allowed = tuple(allowed_trees) if info.space == "NODE_EDITOR" else ()
         engine = self
 
         def visible(cls, context):
@@ -525,6 +589,8 @@ class Engine:
             if current is not record or current.get("released"):
                 return False
             if bool(getattr(current["cls"], "is_registered", False)):
+                return False
+            if info.space == "NODE_EDITOR" and _context_tree_type(context) not in allowed:
                 return False
             if saved_poll is None:
                 return True
@@ -552,7 +618,7 @@ class Engine:
         proxy = type(proxy_id, (info.cls,), attrs)
         return Adapter(proxy=proxy, proxy_id=proxy_id, signature=self._signature(info),
                        original_cls=info.cls, key=key, owner=info.owner, space=info.space,
-                       depth=info.depth, order_hint=info.order_hint)
+                       depth=info.depth, order_hint=info.order_hint, allowed_trees=allowed)
 
     def _drop_adapter(self, key):
         adapter = self._adapters.get(key)
@@ -617,14 +683,15 @@ class Engine:
                     snapshot["appearance"].pop(key)
         excluded = set(doc["excluded"])
         hidden = set(doc["hidden"])
-        for surface in storage.SURFACES:
-            key = doc["active"][surface]
+        for target in list(doc["active"]):
+            key = doc["active"][target]
             if not key:
                 continue
+            surface = storage.target_surface(target)
             entry = self._owner_meta.get(key)
             if (key in excluded or key in hidden or entry is None
                     or not entry.get("enabled", True) or surface not in entry["surfaces"]):
-                doc["active"][surface] = ""
+                doc["active"][target] = ""
         return self._materialize_order(doc)
 
     def _converge(self, document):
@@ -638,12 +705,19 @@ class Engine:
         managed = doc["excluded"]
         shadow_keys = set()
         proxy_keys = set()
+        node_trees = {}
         if enabled:
             for key, info in defs.items():
                 if info.owner in excluded:
                     continue
                 shadow_keys.add(key)
-                if active.get(info.space) == info.owner:
+                if info.space == "NODE_EDITOR":
+                    allowed = tuple(tree for tree in storage.NODE_TREE_TYPES
+                                    if active.get(storage.node_target(tree)) == info.owner)
+                    if allowed:
+                        proxy_keys.add(key)
+                        node_trees[key] = allowed
+                elif active.get(info.space) == info.owner:
                     proxy_keys.add(key)
 
         def info_order(key, reverse=False):
@@ -665,7 +739,7 @@ class Engine:
                           and record.get("cls") is info.cls and not record.get("released")
                           and not bool(getattr(info.cls, "is_registered", False))
                           and adapter.original_cls is info.cls
-                          and adapter.signature == self._signature(info))
+                          and adapter.signature == self._signature(info, node_trees.get(key, ())))
             if compatible:
                 adapter.registered = True
                 continue
@@ -705,11 +779,11 @@ class Engine:
             if self._healthy_record(key):
                 continue
             if any(adapter.original_cls is info.cls for adapter in self._adapters.values()):
-                errors.append(iface_("{}: an old proxy is still registered; cannot suspend the original panel").format(info.label))
+                errors.append(iface_("{}: an old proxy is still registered; cannot suspend the original panel").format((info.label or info.name)))
                 continue
             error = self._pause_original(info)
             if error:
-                errors.append(iface_("{}: {}").format(info.label, error))
+                errors.append(iface_("{}: {}").format((info.label or info.name), error))
 
         # 4. Install proxies only for the add-on currently selected in each editor area; parents before children.
         for key in sorted(proxy_keys, key=lambda value: info_order(value)):
@@ -718,25 +792,25 @@ class Engine:
             if not self._healthy_record(key):
                 continue
             adapter = self._adapters.get(key)
-            expected = self._signature(info)
+            expected = self._signature(info, node_trees.get(key, ()))
             if adapter is not None:
                 actual = bool(getattr(adapter.proxy, "is_registered", False))
                 if actual and adapter.original_cls is info.cls and adapter.signature == expected:
                     adapter.registered = True
                     continue
                 if actual:
-                    errors.append(iface_("{}: an active proxy has a mismatched signature").format(info.label))
+                    errors.append(iface_("{}: an active proxy has a mismatched signature").format((info.label or info.name)))
                     continue
                 self._adapters.pop(key, None)
             if info.parent_key:
                 parent_adapter = self._adapters.get(info.parent_key)
                 if parent_adapter is None or not bool(getattr(parent_adapter.proxy, "is_registered", False)):
-                    errors.append(iface_("{}: the parent panel is not ready").format(info.label))
+                    errors.append(iface_("{}: the parent panel is not ready").format((info.label or info.name)))
                     continue
             try:
-                adapter = self._make_adapter(info, record, proxy_keys)
+                adapter = self._make_adapter(info, record, proxy_keys, node_trees.get(key, ()))
             except Exception as exc:
-                errors.append(iface_("Failed to create proxy {}: {}: {}").format(info.label, type(exc).__name__, exc))
+                errors.append(iface_("Failed to create proxy {}: {}: {}").format((info.label or info.name), type(exc).__name__, exc))
                 continue
             self._adapters[key] = adapter
             try:
@@ -747,16 +821,16 @@ class Engine:
                     adapter.registered = True
                     cleanup = self._drop_adapter(key)
                     errors.append(iface_("Failed to register proxy {}: {}: {}{}").format(
-                        info.label, type(exc).__name__, exc, iface_("; cleanup failed: {}").format(cleanup) if cleanup else ""))
+                        (info.label or info.name), type(exc).__name__, exc, iface_("; cleanup failed: {}").format(cleanup) if cleanup else ""))
                 else:
                     if self._adapters.get(key) is adapter:
                         self._adapters.pop(key, None)
-                    errors.append(iface_("Failed to register proxy {}: {}: {}").format(info.label, type(exc).__name__, exc))
+                    errors.append(iface_("Failed to register proxy {}: {}: {}").format((info.label or info.name), type(exc).__name__, exc))
                 continue
             if not bool(getattr(adapter.proxy, "is_registered", False)):
                 if self._adapters.get(key) is adapter:
                     self._adapters.pop(key, None)
-                errors.append(iface_("Proxy {} did not take effect after registration").format(info.label))
+                errors.append(iface_("Proxy {} did not take effect after registration").format((info.label or info.name)))
                 continue
             adapter.registered = True
         return errors
@@ -1119,9 +1193,9 @@ class Engine:
             self._discover(context, refresh_catalog=True)
             target = storage.copy_document(self._doc)
             if not enabled:
-                for surface in storage.SURFACES:
-                    if target["active"][surface] == key:
-                        target["active"][surface] = ""
+                for slot, owner in list(target["active"].items()):
+                    if owner == key:
+                        target["active"][slot] = ""
             report = iface_("Enabled add-on {}").format(label) if enabled else iface_("Disabled add-on {}").format(label)
             ok, message = self._commit(target, context, report=report)
         finally:
@@ -1168,9 +1242,9 @@ class Engine:
                 target["favorites"].remove(key)
             if key in target["hidden"]:
                 target["hidden"].remove(key)
-            for surface in storage.SURFACES:
-                if target["active"][surface] == key:
-                    target["active"][surface] = ""
+            for slot, owner in list(target["active"].items()):
+                if owner == key:
+                    target["active"][slot] = ""
             report = iface_("{} is now excluded from management; native panels restored").format(self._shown_key(key))
         return self._commit(target, context, report=report)
 
@@ -1194,9 +1268,9 @@ class Engine:
             target["hidden"].sort()
             if key in target["favorites"]:
                 target["favorites"].remove(key)
-            for surface in storage.SURFACES:
-                if target["active"][surface] == key:
-                    target["active"][surface] = ""
+            for slot, owner in list(target["active"].items()):
+                if owner == key:
+                    target["active"][slot] = ""
             report = iface_("{} is hidden from the launcher").format(self._shown_key(key))
         return self._commit(target, context, report=report)
 
@@ -1226,39 +1300,48 @@ class Engine:
     def toggle_pinned(self, key, context=None):
         return self.set_pinned(key, key not in self._doc["favorites"], context)
 
-    def active_owner(self, surface):
-        if surface not in storage.SURFACES:
+    def active_owner(self, surface, context=None, tree_type=None):
+        target, _name = self._editor_target(surface, context, tree_type)
+        if not target:
             return ""
-        return self._doc["active"].get(surface, "")
+        return self._doc["active"].get(target, "")
 
-    def activate(self, key, surface, context=None):
+    def activate(self, key, surface, context=None, tree_type=None):
         if surface not in storage.SURFACES:
             return False, iface_("This editor area does not support the add-on launcher")
+        target, area_name = self._editor_target(surface, context, tree_type)
+        if not target:
+            return False, iface_("Open a supported node editor before choosing an add-on")
         meta = self._owner_meta.get(key)
         if meta is None:
             return False, iface_("This add-on has no manageable sidebar panels right now")
         if not meta.get("enabled", True):
             return False, iface_("The add-on for {} is disabled; enable it in Settings").format(self._shown_key(key))
         if surface not in meta["surfaces"]:
-            return False, iface_("{} has no manageable panels in {}").format(self._shown_key(key), iface_(storage.SURFACE_NAMES[surface]))
+            return False, iface_("{} has no manageable panels in {}").format(self._shown_key(key), area_name)
         if key in self._doc["excluded"]:
             return False, iface_("{} is excluded from management; include it in management again in Settings").format(self._shown_key(key))
         if key in self._doc["hidden"]:
             return False, iface_("{} is hidden from the launcher; show it again in Settings").format(self._shown_key(key))
         if not self._doc["settings"]["engine_enabled"]:
             return False, iface_("The launcher is paused; resume takeover first")
-        target = storage.copy_document(self._doc)
-        target["active"][surface] = key
-        return self._commit(target, context, report=iface_("Opened {}").format(self._shown_key(key)))
+        if surface == "NODE_EDITOR" and not self._owner_available(key, surface, context, tree_type):
+            return False, iface_("{} has no panels available in the {}").format(self._shown_key(key), area_name)
+        target_doc = storage.copy_document(self._doc)
+        target_doc["active"][target] = key
+        return self._commit(target_doc, context, report=iface_("Opened {}").format(self._shown_key(key)))
 
-    def deactivate(self, surface, context=None):
+    def deactivate(self, surface, context=None, tree_type=None):
         if surface not in storage.SURFACES:
             return False, iface_("Unknown editor area")
-        if not self._doc["active"].get(surface):
+        target, _area_name = self._editor_target(surface, context, tree_type)
+        if not target:
+            return False, iface_("Open a supported node editor before choosing an add-on")
+        if not self._doc["active"].get(target):
             return True, iface_("Already on the add-on selection page")
-        target = storage.copy_document(self._doc)
-        target["active"][surface] = ""
-        return self._commit(target, context, report=iface_("Collapsed; returned to add-on selection"))
+        target_doc = storage.copy_document(self._doc)
+        target_doc["active"][target] = ""
+        return self._commit(target_doc, context, report=iface_("Collapsed; returned to add-on selection"))
 
     def refresh(self, context=None, persist=True):
         self.loading = True
@@ -1316,7 +1399,7 @@ class Engine:
         return self._commit(target, context, report=iface_("Profile deleted: {}").format(removed["name"]))
 
     def reset_defaults(self, props=None, context=None):
-        return self._commit(storage.default_document(), context, report=iface_("Reset to V1.0.2; the previous configuration can still be restored"))
+        return self._commit(storage.default_document(), context, report=iface_("Reset to V1.0.3; the previous configuration can still be restored"))
 
     def restore_previous(self, props=None, context=None):
         previous = self.storage_for().load_previous()
@@ -1352,7 +1435,7 @@ class Engine:
         owner_keys = set(self._owner_meta) | set(self._doc["excluded"]) | set(self._doc["favorites"]) | set(self._doc["hidden"]) | set(self._doc["appearance"])
         return {
             "product": "panel_manager_v3",
-            "version": "1.0.2",
+            "version": "1.0.3",
             "format": self._doc["format"],
             "revision": self._doc["revision"],
             "engine_enabled": self._doc["settings"]["engine_enabled"],

@@ -2,7 +2,7 @@
 
 A compact icon launcher for third-party add-on side panels in Blender. It brings frequently used N-panel entries into a tidy, customizable grid and opens a managed panel only when you select it, reducing sidebar clutter and making add-ons quicker to reach.
 
-**Version:** 1.0.2 · **Author / Maintainer:** WittyMing · **License:** GPL-3.0-or-later
+**Version:** 1.0.3 · **Author / Maintainer:** WittyMing · **License:** GPL-3.0-or-later
 
 **Languages:** [English](#english) · [简体中文](#简体中文)
 
@@ -18,7 +18,7 @@ A compact icon launcher for third-party add-on side panels in Blender. It brings
 
 ### Overview
 
-Simple N-Panel Management is a Blender add-on extension for the **3D Viewport**, **Node Editor**, and **Image Editor**. Each editor has its own compact launcher in the N sidebar, with native Blender icon buttons for **Rescan**, **Arrange**, and **Settings**.
+Simple N-Panel Management is a Blender add-on extension for the **3D Viewport**, **Node Editor**, and **Image Editor**. Each editor has its own compact launcher in the N sidebar, with native Blender icon buttons for **Rescan**, **Arrange**, and **Settings**. Within the Node Editor, the Shader Editor, Geometry Node Editor, Compositor, and Texture Node Editor each keep their own launcher choice.
 
 The launcher manages third-party add-ons and intentionally excludes Blender's own N-panel classes. It does not replace Blender's properties editor or built-in controls.
 
@@ -30,6 +30,8 @@ The launcher manages third-party add-ons and intentionally excludes Blender's ow
 - Favorites, customizable display names and icons, drag-and-drop reordering, fixed slots, adjustable columns, and custom profiles.
 - Arrangement editor with a self-drawn card, drag reordering, width adjustment, automatic scrolling, a native icon picker, and inline renaming through Blender text controls so the system input method can be used.
 - Save, apply, update, and delete profiles; export and import launcher settings; restore native UI; and undo the latest saved configuration changes.
+- Independent active choices and availability filtering for the **Shader Editor**, **Geometry Node Editor**, **Compositor**, and **Texture Node Editor**; choosing a panel in one workspace does not replace the choice in another.
+- Faithful panel titles: panels with an intentionally blank `bl_label` and a custom native header are not given a generated class-name title.
 - Automatic adaptation for the tested **QAddons Manager V2** panels. When a managed source is hidden, excluded, disabled, or removed, its own native panel is restored.
 - English and Simplified Chinese interface, following Blender's interface language.
 - Automatic cleanup of references to uninstalled or deleted add-ons in the launcher, settings, and saved profiles. Installed add-ons that are merely disabled are kept as disabled entries.
@@ -44,21 +46,22 @@ The launcher manages third-party add-ons and intentionally excludes Blender's ow
 | Interface languages | English, Simplified Chinese |
 | Other versions and platforms | Blender 4.2–5.2 and macOS/Linux were not individually tested |
 | Built-in N panels | Not listed, not managed, and not saved as launcher entries |
+| Configuration | Format 7, with independent node-workspace selections; automatic upgrade from formats 4–6 |
 
 ### Installation
 
-1. Open the [latest release](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest) and download `panel_manager_v3-1.0.2.zip`. Do not extract it manually.
+1. Open the [latest release](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest) and download `panel_manager_v3-1.0.3.zip`. Do not extract it manually.
 2. In Blender, open **Preferences → Get Extensions** and choose **Install from Disk** from the top-right menu. Select the downloaded ZIP.
 3. Enable **Simple N-Panel Management** under **Preferences → Add-ons** if it is not already enabled, then save your preferences.
 4. In the 3D Viewport, press `N` to open the sidebar and select **Simple N-Panel**. The shorter Chinese label **简易 N 面板** appears in the Chinese interface; the add-on name remains **Simple N-Panel Management**.
 
-Version **1.0.2** removes the duplicate text buttons below the settings list, keeping visibility and management controls on each row, and shortens the sidebar tab to **Simple N-Panel** in English or **简易 N 面板** in Chinese. The extension ID `panel_manager_v3`, configuration format 6, and existing settings remain unchanged. Save your work, quit Blender completely, then install `panel_manager_v3-1.0.2.zip` to replace an older version. Do not overwrite files in a running Blender process or enable two copies of the extension at once.
+Version **1.0.3** corrects two areas. First, third-party panels with an intentionally empty `bl_label` now show their own native custom header without an extra generated class name. Second, the Node Editor remembers a separate active add-on for each of its four workspaces: Shader Editor, Geometry Node Editor, Compositor, and Texture Node Editor. Availability follows the current workspace's native panel conditions, so unrelated workspaces no longer share the same selection. Configuration is upgraded to format 7; the previous viewport, image-editor, and single node-editor choices are carried forward, with the old node choice used as the initial value for each node workspace. The original file is retained as the previous-version backup. The extension ID `panel_manager_v3` is unchanged. Save your work, quit Blender completely, then install `panel_manager_v3-1.0.3.zip` to replace an older version. Do not overwrite files in a running Blender process or enable two copies at once. Earlier extension versions cannot read format 7; keep a configuration export or backup before downgrading.
 
 If you are migrating from an older extension build or the legacy add-on installation, disable the old installation before enabling this package. Existing valid settings are retained; obsolete settings are cleaned during synchronization.
 
 ### Quick start
 
-- **Open a panel:** click an icon in the launcher. The selected add-on's managed panel appears under the same sidebar tab. Click it again to collapse it, or click another icon to switch sources.
+- **Open a panel:** click an icon in the launcher. The selected add-on's managed panel appears under the same sidebar tab. Click it again to collapse it, or click another icon to switch sources. In the Node Editor, the choice belongs to the current workspace only; changing between shader, geometry, compositing, and texture work restores that workspace's own choice.
 - **Rescan:** use the circular-arrow icon in the launcher header to rediscover add-ons and reflect enable/disable or registration changes while retaining valid slots and appearance settings.
 - **Arrange:** use the A→Z icon to open the self-drawn arrangement card. Click to select, drag past the threshold to reorder, scroll or drag near an edge to navigate long lists, drag the left border to adjust width, right-click for appearance options, and double-click to rename or change the icon. Press `Esc` or **Done** to finish; cancelling a drag leaves the saved order unchanged.
 - **Change appearance:** rename an entry or choose a different native Blender icon from the icon grid. For inline renaming, `Enter` confirms and `Esc` cancels. In the appearance card, commit changes with **Save**; previews are not applied until saved.
@@ -68,6 +71,12 @@ If you are migrating from an older extension build or the legacy add-on installa
   - **Exclude:** returns the add-on to its own native panel and stops managing it without disabling or uninstalling it. Including it again brings back a still-enabled add-on.
 - **Favorites and profiles:** favorite available, managed, visible entries; save reusable layouts as profiles with a name; apply, update, or delete them. Configuration backup exports only launcher settings, not project files, credentials, or add-on code.
 - **Restore native:** temporarily pauses the launcher and returns all managed native panels to Blender while retaining configuration. Re-enable the launcher from the pause page.
+
+### Panel titles and node workspaces
+
+Blender allows a panel to leave `bl_label` empty when the add-on draws its own title with `draw_header`, as some LightHepler panels do. Earlier versions of this launcher treated an empty label as missing and copied the Python class name into the proxy title. The launcher now preserves an absent label and normalizes only labels the add-on actually supplies. For example, LightHepler's custom **Object Linking** and **Light Linking** headers appear once, as in the original UI, without `VIEW3D_PT_…` text. This preserves the original header rather than hard-coding a replacement title for each known add-on.
+
+Node Editor panels can restrict themselves to particular tree types through Blender's normal `poll` mechanism. The launcher evaluates the original conditions, including the current `tree_type` and any matching parent panel, and filters its available entries accordingly. Selections are stored separately for `ShaderNodeTree`, `GeometryNodeTree`, `CompositorNodeTree`, and `TextureNodeTree`. Only the proxies relevant to the selected work are shown; switching workspaces does not clear another workspace's selection. Selections that belong to a disabled, hidden, excluded, or removed add-on are cleared without affecting other sources or workspaces. An add-on that has no panels available in the current workspace cannot be newly activated there.
 
 ### Deleted add-ons and background messages
 
@@ -115,7 +124,7 @@ Copyright 2026 WittyMing. Licensed under the GNU General Public License v3.0 or 
 
 ### 简介
 
-Simple N-Panel Management 是一款适用于 Blender **3D 视图、节点编辑器和图像编辑器**的侧栏插件启动器。每个编辑器都有独立的紧凑入口，并在 N 面板标题栏提供 **重新扫描、布置、设置**三个原生图标按钮。
+Simple N-Panel Management 是一款适用于 Blender **3D 视图、节点编辑器和图像编辑器**的侧栏插件启动器。每个编辑器都有独立的紧凑入口，并在 N 面板标题栏提供 **重新扫描、布置、设置**三个原生图标按钮。在节点编辑器中，着色器编辑器、几何节点编辑器、合成器和纹理节点编辑器又各自保留独立的选择。
 
 本插件只管理可独立启停的第三方插件，有意排除 Blender 自带 N 面板类；不替代 Blender 的属性编辑器或内置控件。
 
@@ -127,6 +136,8 @@ Simple N-Panel Management 是一款适用于 Blender **3D 视图、节点编辑�
 - 收藏、自定义显示名称和图标、拖动排序、固定槽位、每行列数及自定义方案。
 - 自绘布置卡片支持拖拽排序、拖动边界调宽、长列表自动滚动、原生图标网格和行内改名；名称输入使用 Blender 原生文本控件，可使用系统输入法。
 - 保存、应用、更新、删除方案；导出和导入启动器配置；全部恢复原生界面；在已保存的配置间撤销。
+- 节点编辑器按 **着色器编辑器、几何节点编辑器、合成器、纹理节点编辑器**分别保存活动选择和可用入口；在一个工作区选择面板不会替换另一个工作区的选择。
+- 忠实保留面板原标题：插件有意留空 `bl_label`、由原生自定义标题栏绘制标题时，本插件不会再生成一个类名标题。
 - 对实测版本的 **QAddons Manager V2** 按需接管，隐藏、排除、停用或移除后归还其自身原生面板。
 - 英文和简体中文界面，跟随 Blender 的界面语言切换。
 - 自动清理已卸载或删除插件在启动器、设置和方案中遗留的引用；仍安装但暂时停用的插件保留为停用项。
@@ -141,21 +152,22 @@ Simple N-Panel Management 是一款适用于 Blender **3D 视图、节点编辑�
 | 界面语言 | 英文、简体中文 |
 | 其他版本和平台 | 未逐版验证 Blender 4.2–5.2，也未在 macOS／Linux 实机测试 |
 | Blender 内置 N 面板 | 不列入启动器、不受管理，也不保存为本插件条目 |
+| 配置 | 格式 7，按节点工作区分别保存选择；可从格式 4–6 自动升级 |
 
 ### 安装
 
-1. 打开[最新发布版本](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest)，下载 `panel_manager_v3-1.0.2.zip`，不要自行解压。
+1. 打开[最新发布版本](https://github.com/Witty-Ming/Simple-N-Panel-Management/releases/latest)，下载 `panel_manager_v3-1.0.3.zip`，不要自行解压。
 2. 在 Blender 中进入 **偏好设置 → 获取扩展**，点击右上角菜单中的 **从磁盘安装**，选择下载的 ZIP。
 3. 如有需要，在 **偏好设置 → 插件** 中启用 **Simple N-Panel Management**，并保存偏好设置。
 4. 在 3D 视图按 `N` 打开侧栏，点击 **简易 N 面板**（英文界面为 **Simple N-Panel**）标签即可使用。插件全名保持 **Simple N-Panel Management** 不变。
 
-**1.0.2** 版移除了设置列表下方重复的整行文字按钮，将显示和托管控制保留在各行右侧；同时将侧栏标签精简为英文 **Simple N-Panel**、中文 **简易 N 面板**。扩展 ID `panel_manager_v3`、配置格式 6 和已有设置保持不变。请先保存工程、完全退出 Blender，再安装 `panel_manager_v3-1.0.2.zip` 替换旧版本；不要在运行中的 Blender 上直接覆盖文件，也不要同时启用两份本扩展。
+**1.0.3** 版修复两类问题。第一，第三方面板有意留空 `bl_label`、由原生自定义标题栏绘制标题时，代理面板不再额外显示生成的类名。第二，节点编辑器为 **着色器编辑器、几何节点编辑器、合成器、纹理节点编辑器**分别记住一个活动插件；可用性依据当前工作区原生面板的 `poll` 条件判断，不同工作区不再共用一个选择。配置升级为格式 7：保留原有 3D 视图、图像编辑器和旧版单一节点编辑器选择，并把旧节点选择作为四类节点工作区的初始值；旧文件保留为上一版本备份。扩展 ID `panel_manager_v3` 不变。请先保存工程、完全退出 Blender，再安装 `panel_manager_v3-1.0.3.zip` 替换旧版本；不要在运行中的 Blender 上直接覆盖文件，也不要同时启用两份本扩展。早于 1.0.3 的扩展版本无法读取格式 7，降级前请保留配置导出或备份。
 
 如果从较早的扩展版本或传统插件安装迁移，请先停用旧安装，再启用本包。原有有效设置会保留，失效设置会在同步时清理。
 
 ### 快速上手
 
-- **打开面板**：点击启动器中的图标，所选插件的受管面板会显示在同一个侧栏标签下方。再次点击可收起，点击另一图标可切换来源。
+- **打开面板**：点击启动器中的图标，所选插件的受管面板会显示在同一个侧栏标签下方。再次点击可收起，点击另一图标可切换来源。节点编辑器中的选择只属于当前工作区；在着色器、几何节点、合成和纹理节点工作区之间切换时，会恢复各工作区自己的选择。
 - **重新扫描**：点击标题栏的环形箭头，重新发现插件并反映启停或注册变化，同时保留仍有效的槽位和外观设置。
 - **布置**：点击 A→Z 图标打开自绘布置卡片。单击选中，拖过阈值后排序；用滚轮或拖到上下边缘滚动长列表；拖动左边框调宽；右键打开外观选项，双击可改名或更换图标。按 `Esc` 或 **完成**退出；取消尚未提交的拖动不会改写已保存顺序。
 - **修改外观**：可以改名，也可以从原生图标网格选择其他 Blender 图标。行内改名按 `Enter` 确认、按 `Esc` 取消；外观卡中的选择只更新预览，须点击 **保存**才生效。
@@ -165,6 +177,12 @@ Simple N-Panel Management 是一款适用于 Blender **3D 视图、节点编辑�
   - **排除**：把插件归还原生面板并退出托管，但不会关闭或卸载；重新纳入后，如果插件仍启用就回到启动器。
 - **收藏与方案**：可收藏当前可用、受管且可见的入口；以自定义名称保存、应用、更新或删除布局方案。导出的配置只包含启动器设置，不包含工程、凭据或插件代码。
 - **全部恢复原生**：暂停本插件，将所有受管面板归还 Blender，同时保留配置和方案；需要时在暂停页点击 **启用启动器**恢复。
+
+### 面板标题与节点工作区
+
+Blender 允许面板留空 `bl_label`，并在 `draw_header` 中自行绘制标题，LightHepler 的部分面板就是这种写法。早期本插件把空标题误当成缺失，将 Python 类名写进代理面板标题。现在会保留原本的空标签，只整理插件实际提供的标题文字。例如 LightHepler 自行绘制的 **Object Linking**、**Light Linking** 标题只出现一次，效果与未接管时一致，不再夹带 `VIEW3D_PT_…` 类名。这里保留原插件的标题栏绘制，而不是为每个已知插件硬编码一份替换标题。
+
+节点编辑器面板可通过 Blender 原生的 `poll` 指定可用的节点树类型。本插件会根据当前 `tree_type` 评估原插件及父级面板的条件，只列出当前工作区真正可用的插件。`ShaderNodeTree`、`GeometryNodeTree`、`CompositorNodeTree`、`TextureNodeTree` 四类工作区分别保存选择：只显示与当前工作区相关的代理面板，切换工作区不会清除其他工作区的选择。停用、隐藏、排除或卸载插件时，只清掉该插件对应的槽位，不影响其他来源或工作区。当前工作区没有可用面板的插件不能在这里新激活。
 
 ### 删除插件与后台报错
 

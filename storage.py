@@ -1,4 +1,4 @@
-"""Intent configuration for V1.0.2: managed scope, launcher order, labels, and icons.
+"""Intent configuration for V1.0.3: managed scope, launcher order, labels, icons, and per-node-editor selections.
 
 RNA only mirrors the control surface. No UI controls or executable objects are stored here.
 """
@@ -10,7 +10,7 @@ import time
 
 from bpy.app.translations import pgettext_iface as iface_
 
-FORMAT = 6
+FORMAT = 7
 APP_ID = "panel_manager_v3"
 SURFACES = ("VIEW_3D", "NODE_EDITOR", "IMAGE_EDITOR")
 SURFACE_NAMES = {
@@ -18,6 +18,17 @@ SURFACE_NAMES = {
     "NODE_EDITOR": "Node Editor",
     "IMAGE_EDITOR": "Image Editor",
 }
+NODE_TARGET_PREFIX = "NODE_EDITOR::"
+NODE_TREE_TYPES = ("ShaderNodeTree", "GeometryNodeTree", "CompositorNodeTree", "TextureNodeTree")
+NODE_TREE_NAMES = {
+    "ShaderNodeTree": "Shader Editor",
+    "GeometryNodeTree": "Geometry Node Editor",
+    "CompositorNodeTree": "Compositor",
+    "TextureNodeTree": "Texture Node Editor",
+}
+NODE_TARGETS = tuple(NODE_TARGET_PREFIX + tree for tree in NODE_TREE_TYPES)
+ACTIVE_TARGETS = ("VIEW_3D", "IMAGE_EDITOR", *NODE_TARGETS)
+_LEGACY_ACTIVE = ("VIEW_3D", "NODE_EDITOR", "IMAGE_EDITOR")
 MAX_RANK = 1_000_000_000
 MAX_REVISION = 2_000_000_000
 MAX_ITEMS = 1000
@@ -39,7 +50,7 @@ def default_document():
         "favorites": [],
         "hidden": [],
         "order": [],
-        "active": {surface: "" for surface in SURFACES},
+        "active": {target: "" for target in ACTIVE_TARGETS},
         "appearance": {},
         "profiles": [],
     }
@@ -87,13 +98,29 @@ def _owner_list(value, label, limit):
     return result
 
 
-def _active(value, label):
+def node_target(tree_type):
+    return NODE_TARGET_PREFIX + tree_type
+
+
+def target_surface(target):
+    return "NODE_EDITOR" if target.startswith(NODE_TARGET_PREFIX) else target
+
+
+def _active(value, label, legacy=False):
     if not isinstance(value, dict):
         raise ValueError(iface_("{} must be an object").format(label))
-    if any(key not in SURFACES for key in value):
+    if legacy:
+        if any(key not in _LEGACY_ACTIVE for key in value):
+            raise ValueError(iface_("{} contains an unknown editor area").format(label))
+        old_node = _text(value.get("NODE_EDITOR", ""), "{}.NODE_EDITOR".format(label), 512)
+        result = {target: old_node for target in NODE_TARGETS}
+        result["VIEW_3D"] = _text(value.get("VIEW_3D", ""), "{}.VIEW_3D".format(label), 512)
+        result["IMAGE_EDITOR"] = _text(value.get("IMAGE_EDITOR", ""), "{}.IMAGE_EDITOR".format(label), 512)
+        return {target: result[target] for target in ACTIVE_TARGETS}
+    if any(key not in ACTIVE_TARGETS for key in value):
         raise ValueError(iface_("{} contains an unknown editor area").format(label))
-    return {surface: _text(value.get(surface, ""), "{}.{}".format(label, surface), 512)
-            for surface in SURFACES}
+    return {target: _text(value.get(target, ""), "{}.{}".format(label, target), 512)
+            for target in ACTIVE_TARGETS}
 
 
 def normalize_icon(value, label=None):
@@ -138,7 +165,7 @@ def _appearance(value, label):
     return result
 
 
-def _snapshot(raw, label):
+def _snapshot(raw, label, legacy=False):
     if not isinstance(raw, dict):
         raise ValueError(iface_("{} must be an object").format(label))
     excluded = _owner_list(raw.get("excluded", []), label + ".excluded", MAX_ITEMS)
@@ -155,7 +182,7 @@ def _snapshot(raw, label):
         "favorites": favorites,
         "hidden": hidden,
         "order": _owner_list(raw.get("order", []), label + ".order", MAX_ITEMS),
-        "active": _active(raw.get("active", {}), label + ".active"),
+        "active": _active(raw.get("active", {}), label + ".active", legacy),
         "appearance": _appearance(raw.get("appearance", {}), label + ".appearance"),
     }
 
@@ -164,16 +191,17 @@ def normalize_document(raw):
     if not isinstance(raw, dict):
         raise ValueError(iface_("Configuration top level is not a JSON object"))
     fmt = raw.get("format")
-    if not isinstance(fmt, bool) and fmt in (4, 5):
+    legacy = not isinstance(fmt, bool) and fmt in (4, 5, 6)
+    if legacy:
         raw = dict(raw)
-        if isinstance(raw.get("settings"), dict):
+        if fmt in (4, 5) and isinstance(raw.get("settings"), dict):
             raw["settings"] = dict(raw["settings"])
             if fmt == 4:
                 raw["settings"].pop("columns", None)
         raw["format"] = FORMAT
         fmt = FORMAT
     if isinstance(fmt, bool) or fmt != FORMAT:
-        raise ValueError(iface_("Configuration format is not V1.0.2 (format={!r})").format(fmt))
+        raise ValueError(iface_("Configuration format is not supported by V1.0.3; expected format 7 (got {!r})").format(fmt))
     revision = _integer(raw.get("revision", 0), "revision", MAX_REVISION)
     settings = raw.get("settings", {})
     if not isinstance(settings, dict):
@@ -181,7 +209,7 @@ def normalize_document(raw):
     enabled = _flag(settings.get("engine_enabled", True), "settings.engine_enabled")
     columns = normalize_columns(settings.get("columns", DEFAULT_COLUMNS), "settings.columns")
     doc = default_document()
-    doc.update(_snapshot(raw, iface_("Configuration")))
+    doc.update(_snapshot(raw, iface_("Configuration"), legacy))
     doc["revision"] = revision
     doc["settings"] = {"engine_enabled": enabled, "columns": columns}
     raw_profiles = raw.get("profiles", [])
@@ -198,7 +226,7 @@ def normalize_document(raw):
             raise ValueError(iface_("Duplicate profile name: {}").format(name))
         names.add(name)
         entry = {"name": name}
-        entry.update(_snapshot(raw_profile, label))
+        entry.update(_snapshot(raw_profile, label, legacy))
         profiles.append(entry)
     doc["profiles"] = profiles
     return doc
@@ -276,8 +304,8 @@ class Storage:
                         pass
                 return None
             doc = normalize_document(raw)
-            if raw.get("format") in (4, 5):
-                self.notes.append(iface_("Loaded legacy launcher configuration; saving will upgrade it to format V1.0.2, keeping the old file as the previous version."))
+            if raw.get("format") in (4, 5, 6):
+                self.notes.append(iface_("Loaded legacy launcher configuration; saving will upgrade it to format 7 with separate node-editor states, keeping the old file as the previous version."))
             return doc
         except Exception as exc:
             saved = self._backup_path(self.current, "corrupt")

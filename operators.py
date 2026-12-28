@@ -1,4 +1,4 @@
-"""UI actions for V1.0.2. Persistent state and failure rollback are handled by runtime transactions."""
+"""UI actions for V1.0.3. Persistent state and failure rollback are handled by runtime transactions."""
 import json
 
 import bpy
@@ -30,7 +30,7 @@ class PM3_OT_open_owner(bpy.types.Operator):
 
     def execute(self, context):
         surface = _surface(context)
-        if engine.active_owner(surface) == self.key:
+        if engine.active_owner(surface, context) == self.key:
             ok, message = engine.deactivate(surface, context)
         else:
             ok, message = engine.activate(self.key, surface, context)
@@ -248,7 +248,7 @@ class PM3_OT_open_settings(bpy.types.Operator):
         surface = _surface(context)
         if surface not in storage.SURFACES:
             return _finish(self, False, iface_("Launcher settings are not available in this editor."))
-        if engine.active_owner(surface):
+        if engine.active_owner(surface, context):
             ok, message = engine.deactivate(surface, context)
             if not ok:
                 return _finish(self, False, message)
@@ -422,7 +422,7 @@ class PM3_OT_copy_diagnostics(bpy.types.Operator):
             context.window_manager.clipboard = text
         except Exception as exc:
             return _finish(self, False, iface_("Copy failed: {}").format(exc))
-        return _finish(self, True, iface_("Copied V1.0.2 diagnostic information"))
+        return _finish(self, True, iface_("Copied V1.0.3 diagnostic information"))
 
 
 CLASSES = (

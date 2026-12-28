@@ -1,4 +1,4 @@
-"""V1.0.2 interface: compact launcher, per-row enable/disable and visibility controls, settings, and on-demand add-on access."""
+"""V1.0.3 interface: compact launcher, per-row controls, settings, and editor- and node-tree-aware on-demand add-on access."""
 import bpy
 from bpy.app.translations import pgettext_iface as iface_
 
@@ -12,9 +12,11 @@ def _shown(item):
     return runtime.display_name(item)
 
 
-def _available(props, surface):
+def _available(props, surface, context=None, tree_type=None):
+    tree = (tree_type if tree_type is not None else runtime._context_tree_type(context)) if surface == "NODE_EDITOR" else None
     return [item for item in engine.order_items(props.owners)
-            if item.enabled and item.managed and not item.hidden and surface in item.surfaces.split("|")]
+            if item.enabled and item.managed and not item.hidden and surface in item.surfaces.split("|")
+            and (surface != "NODE_EDITOR" or engine._owner_available(item.key, surface, context, tree))]
 
 
 def _grid(layout, items, columns, active_key=""):
@@ -37,14 +39,14 @@ def _draw_paused(layout, props):
     box.operator("panel_manager_v3.enable_engine", text=iface_("Enable Launcher"), icon='PLAY')
 
 
-def _draw_launcher(layout, props, surface, width):
-    active_key = engine.active_owner(surface)
+def _draw_launcher(layout, props, surface, width, context=None):
+    active_key = engine.active_owner(surface, context)
     columns = max(1, min(storage.MAX_COLUMNS, int(props.columns)))
     if props.last_error:
         box = layout.box()
         box.label(text=iface_("Some panels could not be synced. The previous configuration was kept."), icon='ERROR')
         box.operator("panel_manager_v3.copy_diagnostics", text=iface_("Copy Diagnostics"), icon='COPYDOWN')
-    items = _available(props, surface)
+    items = _available(props, surface, context)
     pinned = [item for item in items if item.pinned]
     ordinary = [item for item in items if not item.pinned]
     if ordinary:
@@ -161,7 +163,7 @@ def _draw_settings(layout, props, surface, width):
 def _draw(surface, layout, context):
     props = engine.props(context)
     if props is None:
-        layout.label(text=iface_("Initializing V1.0.2…"), icon='TIME')
+        layout.label(text=iface_("Initializing V1.0.3…"), icon='TIME')
         return
     if _surface_in(props, surface):
         _draw_settings(layout, props, surface, int(getattr(getattr(context, "region", None), "width", 340) or 340))
@@ -169,7 +171,7 @@ def _draw(surface, layout, context):
     if not props.engine_enabled:
         _draw_paused(layout, props)
         return
-    _draw_launcher(layout, props, surface, int(getattr(getattr(context, "region", None), "width", 340) or 340))
+    _draw_launcher(layout, props, surface, int(getattr(getattr(context, "region", None), "width", 340) or 340), context)
 
 
 class PM3_UL_owners(bpy.types.UIList):

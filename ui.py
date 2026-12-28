@@ -1,4 +1,4 @@
-"""V1.0.3 interface: compact launcher, per-row controls, settings, and editor- and node-tree-aware on-demand add-on access."""
+"""V1.0.4 interface: compact launcher, per-row controls, settings, and editor- and node-tree-aware on-demand add-on access."""
 import bpy
 from bpy.app.translations import pgettext_iface as iface_
 
@@ -9,14 +9,12 @@ TAB = runtime.PANEL_CATEGORY
 
 
 def _shown(item):
-    return runtime.display_name(item)
+    alias = (getattr(item, "alias", "") or "").strip()
+    return alias if alias else iface_(item.title)
 
 
 def _available(props, surface, context=None, tree_type=None):
-    tree = (tree_type if tree_type is not None else runtime._context_tree_type(context)) if surface == "NODE_EDITOR" else None
-    return [item for item in engine.order_items(props.owners)
-            if item.enabled and item.managed and not item.hidden and surface in item.surfaces.split("|")
-            and (surface != "NODE_EDITOR" or engine._owner_available(item.key, surface, context, tree))]
+    return engine.available_items(props, surface, context, tree_type)
 
 
 def _grid(layout, items, columns, active_key=""):
@@ -29,7 +27,7 @@ def _grid(layout, items, columns, active_key=""):
         cell.scale_x = 0.9
         cell.alignment = 'LEFT'
         op = cell.operator("panel_manager_v3.open_owner", text=_shown(item), icon=item.icon,
-                           depress=item.key == active_key)
+                            translate=False, depress=item.key == active_key)
         op.key = item.key
 
 
@@ -163,7 +161,7 @@ def _draw_settings(layout, props, surface, width):
 def _draw(surface, layout, context):
     props = engine.props(context)
     if props is None:
-        layout.label(text=iface_("Initializing V1.0.3…"), icon='TIME')
+        layout.label(text=iface_("Initializing V1.0.4…"), icon='TIME')
         return
     if _surface_in(props, surface):
         _draw_settings(layout, props, surface, int(getattr(getattr(context, "region", None), "width", 340) or 340))
@@ -186,7 +184,7 @@ class PM3_UL_owners(bpy.types.UIList):
             else:
                 row.label(text="", icon='LOCKED')
             row.label(text="", icon=item.icon)
-            row.label(text=_shown(item))
+            row.label(text=_shown(item), translate=False)
             right = row.row(align=True)
             right.alignment = 'RIGHT'
             if item.pinned and item.enabled and item.managed and not item.hidden:
@@ -207,8 +205,8 @@ class PM3_UL_profiles(bpy.types.UIList):
     def draw_item(self, context, layout, data, item, icon, active_data, active_propname, index, flt_flag=0):
         if self.layout_type in {'DEFAULT', 'COMPACT'}:
             row = layout.row(align=True)
-            row.label(text=item.name, icon='BOOKMARKS')
-            row.label(text=item.summary)
+            row.label(text=item.name, icon='BOOKMARKS', translate=False)
+            row.label(text=item.summary, translate=False)
         elif self.layout_type == 'GRID':
             layout.alignment = 'CENTER'
             layout.label(text="", icon='BOOKMARKS')

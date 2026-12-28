@@ -1,4 +1,4 @@
-"""Intent configuration for V1.0.3: managed scope, launcher order, labels, icons, and per-node-editor selections.
+"""Intent configuration for V1.0.4: managed scope, launcher order, labels, icons, and per-node-editor selections.
 
 RNA only mirrors the control surface. No UI controls or executable objects are stored here.
 """
@@ -201,7 +201,7 @@ def normalize_document(raw):
         raw["format"] = FORMAT
         fmt = FORMAT
     if isinstance(fmt, bool) or fmt != FORMAT:
-        raise ValueError(iface_("Configuration format is not supported by V1.0.3; expected format 7 (got {!r})").format(fmt))
+        raise ValueError(iface_("Configuration format is not supported by V1.0.4; expected format 7 (got {!r})").format(fmt))
     revision = _integer(raw.get("revision", 0), "revision", MAX_REVISION)
     settings = raw.get("settings", {})
     if not isinstance(settings, dict):

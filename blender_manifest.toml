@@ -1,10 +1,11 @@
 schema_version = "1.0.0"
 id = "panel_manager_v3"
 name = "Simple N-Panel Management"
-version = "1.0.3"
+version = "1.0.4"
 tagline = "Compact icon launcher for side-panel add-ons on demand"
 maintainer = "WittyMing"
 type = "add-on"
+website = "https://space.bilibili.com/263206115"
 blender_version_min = "4.2.0"
 license = ["SPDX:GPL-3.0-or-later"]
 copyright = ["2026 WittyMing"]

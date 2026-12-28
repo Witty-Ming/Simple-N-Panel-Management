@@ -108,16 +108,26 @@ def _clamp(value, low, high):
 
 
 def _shown(item):
-    return runtime.display_name(item)
+    alias = (getattr(item, "alias", "") or "").strip()
+    return alias if alias else iface_(item.title)
+
+
+def _editable(item):
+    return _shown(item)
+
+
+def _alias_draft(item, draft):
+    text = (draft or "").strip()
+    title = (getattr(item, "title", "") or "").strip()
+    return "" if not text or text == title or text == iface_(title) else text
 
 
 def _icon_index(name):
     return ATLAS_INDEX.get(name, ATLAS_INDEX[storage.DEFAULT_ICON])
 
 
-def _visible_items(engine, props, surface):
-    return [item for item in engine.order_items(props.owners)
-            if item.enabled and item.managed and not item.hidden and surface in item.surfaces.split("|")]
+def _visible_items(engine, props, surface, context=None, tree_type=None):
+    return engine.available_items(props, surface, context, tree_type)
 
 
 def _build_sections(items):
@@ -311,6 +321,18 @@ class PM3_OT_edit_layout(bpy.types.Operator):
         except Exception:
             pass
 
+    def _current_tree_type(self, context=None):
+        if getattr(self, '_surface', '') != 'NODE_EDITOR':
+            return ''
+        try:
+            tree = str(getattr(getattr(self, '_space', None), 'tree_type', '') or '')
+        except Exception:
+            tree = ''
+        if tree in storage.NODE_TREE_TYPES:
+            return tree
+        tree = runtime._context_tree_type(context) if context is not None else ''
+        return tree if tree in storage.NODE_TREE_TYPES else ''
+
     def _rebuild_geometry(self, context=None):
         context = context or bpy.context
         region = self.region
@@ -321,7 +343,21 @@ class PM3_OT_edit_layout(bpy.types.Operator):
         self._scale_factor = scale
         width = float(region.width)
         height = float(region.height)
-        sections = _build_sections(_visible_items(runtime.engine, props, self._surface))
+        tree_type = self._current_tree_type(context)
+        if tree_type != getattr(self, '_tree_type', ''):
+            self._tree_type = tree_type
+            self._scroll = 0.0
+            self._cancel_drag(context)
+            self.menu = None
+            self.menu_hover = None
+            self.hover = None
+            self.hover_close = False
+            self.hover_resize = False
+            self._resize_drag = None
+            self._last_click = None
+            if getattr(self, 'dialog', None) is not None:
+                self._close_dialog(context)
+        sections = _build_sections(_visible_items(runtime.engine, props, self._surface, context, tree_type))
         margin = 8.0 * scale
         sidebar_w = 0.0
         sidebar = getattr(self, '_ui_region', None)
@@ -444,6 +480,7 @@ class PM3_OT_edit_layout(bpy.types.Operator):
             'footer_top': card_top + card_h - footer_h,
             'min_width': min_card_w,
             'max_width': max_card_w,
+            'tree_type': tree_type,
             'resize_hit': resize_hit,
             'can_resize': max_card_w > min_card_w + 0.5,
         }
@@ -1155,7 +1192,7 @@ class PM3_OT_edit_layout(bpy.types.Operator):
         if kind == 'appearance':
             face = dg['face']
             draft = dialog['draft']
-            preview_label = draft.strip() or (item.title if item is not None else draft)
+            preview_label = draft.strip() or (iface_(item.title) if item is not None else draft)
             self._draw_face(face['x'], face['top'], face['w'], face['h'], preview_label,
                             palette['btn_enabled_bg'], palette['btn_enabled_border'], palette['btn_text'], palette['grip'], scale, dialog['icon'])
             info_center = face['top'] + face['h'] + 12.0 * scale
@@ -1163,7 +1200,7 @@ class PM3_OT_edit_layout(bpy.types.Operator):
             count_text = "{}/{}".format(len(draft), TEXT_LIMIT)
             blf.size(0, info_size)
             count_w = blf.dimensions(0, count_text)[0]
-            original = iface_("Original name: {}").format(item.title if item is not None else "")
+            original = iface_("Original name: {}").format(iface_(item.title) if item is not None else "")
             original = self._fit_text(original, dg['inner_w'] - count_w - 12.0 * scale, info_size)
             self._draw_centered_text(original, dg['inner_x'], info_center, info_size, palette['subtitle'])
             self._draw_centered_text(count_text, dg['inner_x'] + dg['inner_w'] - count_w, info_center, info_size, palette['subtitle'])
@@ -1318,9 +1355,9 @@ class PM3_OT_edit_layout(bpy.types.Operator):
             self.report({'WARNING'}, iface_("This add-on is no longer in the current catalog"))
             return False
         self._prepare_dialog(context)
-        shown = _shown(item)
+        draft = _editable(item)
         self.dialog = {
-            'kind': 'appearance', 'target': key, 'draft': shown, 'cursor': len(shown), 'anchor': 0,
+            'kind': 'appearance', 'target': key, 'draft': draft, 'cursor': len(draft), 'anchor': 0,
             'icon': item.icon, 'offset': 0, 'hover_tile': None, 'hover_button': None, 'slider_grab': None, '_text_scroll': 0.0,
         }
         self._rebuild_dialog_geometry(props, self._scale_factor)
@@ -1353,8 +1390,8 @@ class PM3_OT_edit_layout(bpy.types.Operator):
         if item is None:
             return False
         self._prepare_dialog(context)
-        shown = _shown(item)
-        self.dialog = {'kind': 'inline', 'target': key, 'draft': shown, 'cursor': len(shown), 'anchor': len(shown), '_text_scroll': 0.0}
+        draft = _editable(item)
+        self.dialog = {'kind': 'inline', 'target': key, 'draft': draft, 'cursor': len(draft), 'anchor': len(draft), '_text_scroll': 0.0}
         self._set_cursor('TEXT')
         self.region.tag_redraw()
         self._open_ime(context)
@@ -1472,7 +1509,7 @@ class PM3_OT_edit_layout(bpy.types.Operator):
             self.report({'WARNING'}, iface_("This add-on is no longer in the current catalog"))
             self._close_dialog(context)
             return
-        alias = dialog['draft'].strip()
+        alias = _alias_draft(item, dialog['draft'])
         ok, message = runtime.engine.set_owner_style(key, alias, item.icon, context)
         if ok:
             self._close_dialog(context)
@@ -1486,11 +1523,12 @@ class PM3_OT_edit_layout(bpy.types.Operator):
         if not dialog or dialog['kind'] != 'appearance':
             return
         key = dialog['target']
-        if self._owner_item(self._current_props(context), key) is None:
+        item = self._owner_item(self._current_props(context), key)
+        if item is None:
             self.report({'WARNING'}, iface_("This add-on is no longer in the current catalog"))
             self._close_dialog(context)
             return
-        alias = "" if reset else dialog['draft'].strip()
+        alias = "" if reset else _alias_draft(item, dialog['draft'])
         icon = storage.DEFAULT_ICON if reset else dialog['icon']
         ok, message = runtime.engine.set_owner_style(key, alias, icon, context)
         if ok:
@@ -1969,6 +2007,7 @@ class PM3_OT_edit_layout(bpy.types.Operator):
         self.region = region
         self._space = space_data
         self._surface = area.type
+        self._tree_type = ''
         self._draw_space_cls = space_cls
         self._shader = None
         self._rect_batch = None

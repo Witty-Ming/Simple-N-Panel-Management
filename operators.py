@@ -1,4 +1,4 @@
-"""UI actions for V1.0.3. Persistent state and failure rollback are handled by runtime transactions."""
+"""UI actions for V1.0.4. Persistent state and failure rollback are handled by runtime transactions."""
 import json
 
 import bpy
@@ -127,10 +127,10 @@ class PM3_OT_edit_owner(bpy.types.Operator):
             self.layout.label(text=iface_("This add-on is no longer in the current catalog."), icon='ERROR')
             return
         layout = self.layout
-        shown = props.edit_alias.strip() or item.title
+        shown = props.edit_alias.strip() or iface_(item.title)
         head = layout.row(align=True)
-        head.label(text=shown, icon=props.edit_icon)
-        head.label(text=iface_("Original name: {}").format(item.title))
+        head.label(text=shown, icon=props.edit_icon, translate=False)
+        head.label(text=iface_("Original name: {}").format(iface_(item.title)), translate=False)
         layout.prop(props, "edit_alias", text=iface_("Name"))
         icons = properties._native_icon_items()
         page_size = properties.ICON_PAGE_SIZE
@@ -422,7 +422,7 @@ class PM3_OT_copy_diagnostics(bpy.types.Operator):
             context.window_manager.clipboard = text
         except Exception as exc:
             return _finish(self, False, iface_("Copy failed: {}").format(exc))
-        return _finish(self, True, iface_("Copied V1.0.3 diagnostic information"))
+        return _finish(self, True, iface_("Copied V1.0.4 diagnostic information"))
 
 
 CLASSES = (

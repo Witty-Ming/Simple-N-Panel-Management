@@ -1,4 +1,4 @@
-"""V1.0.3 runtime: enable or disable add-ons and take panels over on demand, with independent node-editor selections; the persistent launcher only changes presentation.
+"""V1.0.4 runtime: enable or disable add-ons and take panels over on demand, with independent node-editor selections; the persistent launcher only changes presentation.
 
 The original classes of managed add-ons are actually suspended, but proxies are registered only for the add-on selected in the current editor area.
 Built-in Blender panels are not treated as sources; QAddons' pure property registration hooks are inherited by the proxies. Excluding an add-on restores its native panels; shutting down the manager returns every original class it still suspended.
@@ -22,7 +22,8 @@ REAL_REGISTER = bpy.utils.register_class
 PROTECTED = {"panel_manager", "panel_manager_v2", "panel_manager_v3", __package__}
 INTERNAL_PREFIXES = ("bpy.", "bpy_types", "_bpy", "rna_", "bpy.app", "bpy.app.handlers", "bpy_extras")
 NATIVE_MODULE_PREFIX = "bl_ui."
-PANEL_CATEGORY = "Simple N-Panel"
+# The invisible sentinel namespaces the category away from built-in translation catalogs.
+PANEL_CATEGORY = "Simple N-Panel\u2063"
 
 
 def _context_tree_type(context=None):
@@ -303,6 +304,11 @@ class Engine:
             return False
         return any(self._definition_available(info, context, tree) for info in self._defs.values()
                    if info.owner == key and info.space == surface)
+
+    def available_items(self, props, surface, context=None, tree_type=None):
+        return [item for item in self.order_items(props.owners)
+                if item.enabled and item.managed and not item.hidden and surface in item.surfaces.split("|")
+                and (surface != "NODE_EDITOR" or self._owner_available(item.key, surface, context, tree_type))]
 
     def _editor_target(self, surface, context=None, tree_type=None):
         if surface == "NODE_EDITOR":
@@ -1399,7 +1405,7 @@ class Engine:
         return self._commit(target, context, report=iface_("Profile deleted: {}").format(removed["name"]))
 
     def reset_defaults(self, props=None, context=None):
-        return self._commit(storage.default_document(), context, report=iface_("Reset to V1.0.3; the previous configuration can still be restored"))
+        return self._commit(storage.default_document(), context, report=iface_("Reset to V1.0.4; the previous configuration can still be restored"))
 
     def restore_previous(self, props=None, context=None):
         previous = self.storage_for().load_previous()
@@ -1435,7 +1441,7 @@ class Engine:
         owner_keys = set(self._owner_meta) | set(self._doc["excluded"]) | set(self._doc["favorites"]) | set(self._doc["hidden"]) | set(self._doc["appearance"])
         return {
             "product": "panel_manager_v3",
-            "version": "1.0.3",
+            "version": "1.0.4",
             "format": self._doc["format"],
             "revision": self._doc["revision"],
             "engine_enabled": self._doc["settings"]["engine_enabled"],

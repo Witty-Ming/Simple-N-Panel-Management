@@ -1,4 +1,4 @@
-"""Simplified Chinese catalog for Simple N-Panel Management 1.0.3."""
+"""Simplified Chinese catalog for Simple N-Panel Management 1.0.4."""
 
 # English keys are stable interface sources; values are reviewed Simplified Chinese translations.
 data = {
@@ -56,11 +56,11 @@ data = {
  'Completed': '已完成',
  'Configuration': '配置',
  'Configuration exported (revision {})': '已导出配置（版本 {}）',
- 'Configuration format is not supported by V1.0.3; expected format 7 (got {!r})': '当前 V1.0.3 不支持此配置格式；需要格式 7（实际为 {!r}）',
+ 'Configuration format is not supported by V1.0.4; expected format 7 (got {!r})': '当前 V1.0.4 不支持此配置格式；需要格式 7（实际为 {!r}）',
  'Configuration imported': '已导入配置',
  'Configuration revision is out of the allowed range': '配置版本号超出允许范围',
  'Configuration top level is not a JSON object': '配置顶层不是 JSON 对象',
- 'Copied V1.0.3 diagnostic information': '已复制 V1.0.3 诊断信息',
+ 'Copied V1.0.4 diagnostic information': '已复制 V1.0.4 诊断信息',
  'Compositor': '合成器',
  'Copy Diagnostic Info': '复制诊断信息',
  'Copy Diagnostics': '复制诊断',
@@ -151,7 +151,7 @@ data = {
  'Inactive add-ons': '停用插件',
  'Included: shown in the launcher': '已纳入：在启动器显示',
  'Incompatible': '不兼容',
- 'Initializing V1.0.3…': 'V1.0.3 正在初始化…',
+ 'Initializing V1.0.4…': 'V1.0.4 正在初始化…',
  'Invalid inactive add-on list format': '清单格式不正确',
  'Invalid profile index': '无效的方案编号',
  'Last Sync Issue': '最近一次同步问题',
@@ -196,7 +196,7 @@ data = {
  'Opened {}': '已打开 {}',
  'Operation did not take effect: {}': '操作未生效：{}',
  'Original name: {}': '原始名称：{}',
- 'Simple N-Panel': '简易 N 面板',
+ 'Simple N-Panel\u2063': '简易 N 面板',
  'Simple N-Panel Management': 'Simple N-Panel Management',
  'Parent panel failed checks: {}': '父面板未通过检查：{}',
  "Pause the launcher and immediately return every add-on's own panels; settings are kept so you can resume later.": '暂停启动器并立即归还所有插件自己的面板；设置仍保留，可稍后恢复',
@@ -222,7 +222,7 @@ data = {
  'Rescan, or enable V3 management for add-ons in Settings.': '可重新扫描，或在设置中勾选由 V3 管理。',
  'Reset': '重置',
  'Reset All Settings': '重置所有设置',
- 'Reset to V1.0.3; the previous configuration can still be restored': '已重置 V1.0.3；上一份配置仍可撤回',
+ 'Reset to V1.0.4; the previous configuration can still be restored': '已重置 V1.0.4；上一份配置仍可撤回',
  'Restore All Add-on Panels': '恢复所有插件的原生面板',
  'Restore All to Native': '全部恢复原生',
  'Restore Defaults': '恢复默认',

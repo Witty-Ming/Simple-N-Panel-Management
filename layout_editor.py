@@ -2032,9 +2032,15 @@ class PM3_OT_edit_layout(bpy.types.Operator):
             event_type = event.type
             event_value = event.value
             if self.dialog and self.dialog.get('ime'):
-                if event_type.startswith('TIMER'):
+                # Native text buttons consume typing and editing keys themselves.
+                if event_type.startswith('TIMER') or event_type in {'MOUSEMOVE', 'INBETWEEN_MOUSEMOVE'}:
                     return {'RUNNING_MODAL'}
-                self._finish_ime(context, cancelled=event_type == 'ESC')
+                if event_type == 'ESC':
+                    self._finish_ime(context, cancelled=True)
+                elif event_type in {
+                    'RET', 'NUMPAD_ENTER', 'TAB', 'LEFTMOUSE', 'RIGHTMOUSE', 'MIDDLEMOUSE', 'WINDOW_DEACTIVATE',
+                }:
+                    self._finish_ime(context)
                 return {'RUNNING_MODAL'}
             if event_type == 'TIMER':
                 if self.drag and self.drag.get('active') and self._autoscroll_dir:

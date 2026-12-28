@@ -52,7 +52,7 @@ The launcher manages third-party add-ons and intentionally excludes Blender's ow
 3. Enable **Simple N-Panel Management** under **Preferences → Add-ons** if it is not already enabled, then save your preferences.
 4. In the 3D Viewport, press `N` to open the sidebar and select **Simple N-Panel Management**.
 
-This release retains version **1.0.0**, extension ID `panel_manager_v3`, and configuration format 6. A rebuilt `1.0.0` package includes fixes for stale entries from deleted add-ons and a more resilient background source-watch timer. Because its version number is unchanged, an earlier `1.0.0` build will not be identified by automatic updates. Save your work, quit Blender completely, and install the rebuilt ZIP. Do not overwrite files in a running Blender process or enable two copies of the extension at once.
+This release retains version **1.0.0**, extension ID `panel_manager_v3`, and configuration format 6. A rebuilt `1.0.0` package includes fixes for stale entries from deleted add-ons, a more resilient background source-watch timer, and premature name confirmation in the arrangement editor. While the native name-input field is active, Backspace and other editing keys are left to that field, and pointer motion no longer confirms the edit. Because its version number is unchanged, an earlier `1.0.0` build will not be identified by automatic updates. Save your work, quit Blender completely, and install the rebuilt ZIP. Do not overwrite files in a running Blender process or enable two copies of the extension at once.
 
 If you are migrating from an older extension build or the legacy add-on installation, disable the old installation before enabling this package. Existing valid settings are retained; obsolete settings are cleaned during synchronization.
 
@@ -102,7 +102,7 @@ The manifest is [blender_manifest.toml](blender_manifest.toml). Do not zip the s
 - The tested QAddons Manager V2 version is the only specially adapted native lifecycle. Unrecognized versions or other custom lifecycles safely fall back to Blender's own panels and are not forcibly taken over.
 - The launcher is editor UI, not an always-on-top operating-system window. Very short editor regions or very narrow windows can clip self-drawn controls; enlarge the editor or use the settings list instead.
 - The self-drawn arrangement session is a single in-process session. Finish one arrangement session before starting another Blender window's session.
-- System input methods and native candidate windows are provided by Blender and the operating system. Not every IME, focus sequence, or platform was exhaustively tested.
+- The self-drawn overlay cannot host the operating system's input-method composition window directly. Renaming uses a Blender native text field and mirrors the edited text into the card. System input methods and candidate windows are provided by Blender and the operating system; not every IME, focus sequence, or platform was exhaustively tested.
 - Crashes in a third-party add-on itself, external preference-write failures, full backup disks, and concurrent processes writing the same configuration are outside what this extension can recover automatically. If a broken unregister leaves inconsistent Blender state, restart Blender instead of repeatedly forcing uninstall.
 
 ### License
@@ -149,7 +149,7 @@ Simple N-Panel Management 是一款适用于 Blender **3D 视图、节点编辑�
 3. 如有需要，在 **偏好设置 → 插件** 中启用 **Simple N-Panel Management**，并保存偏好设置。
 4. 在 3D 视图按 `N` 打开侧栏，点击 **Simple N-Panel Management** 标签即可使用。
 
-本次发布版本号仍为 **1.0.0**，扩展 ID `panel_manager_v3` 和配置格式 6 不变。重新构建的 `1.0.0` 包包含已删除插件失效条目清理和后台源监视计时器的修复。由于版本号未变，自动更新不会识别较早构建的 `1.0.0`。请先保存工程、完全退出 Blender，再安装重建后的 ZIP；不要在运行中的 Blender 上直接覆盖文件，也不要同时启用两份本扩展。
+本次发布版本号仍为 **1.0.0**，扩展 ID `panel_manager_v3` 和配置格式 6 不变。重新构建的 `1.0.0` 包包含已删除插件失效条目清理、后台源监视计时器，以及布置界面名称编辑被提前确认的修复。原生名称输入框启用时，退格等编辑按键交由该输入框处理，指针移动不再触发确认。由于版本号未变，自动更新不会识别较早构建的 `1.0.0`。请先保存工程、完全退出 Blender，再安装重建后的 ZIP；不要在运行中的 Blender 上直接覆盖文件，也不要同时启用两份本扩展。
 
 如果从较早的扩展版本或传统插件安装迁移，请先停用旧安装，再启用本包。原有有效设置会保留，失效设置会在同步时清理。
 
@@ -199,7 +199,7 @@ blender --command extension build --source-dir . --output-dir <输出目录>
 - 仅对实测版本的 QAddons Manager V2 做专用生命周期适配。无法识别的版本或其他自定义生命周期会安全回退到 Blender 原生面板，不会被强制接管。
 - 启动器位于 Blender 编辑器内部，不是操作系统置顶窗口。极矮的编辑区域或极窄窗口可能裁切自绘控件；请加高区域或改用设置列表。
 - 自绘布置是进程内单例，请结束一个窗口的布置会话后，再在另一窗口打开。
-- 系统输入法与原生候选窗由 Blender 和操作系统提供，未穷举所有输入法、焦点时序或平台。
+- 自绘界面无法直接承载操作系统的输入法组合窗口。改名通过 Blender 原生文本框接收输入，再同步显示到自绘卡片。系统输入法和候选窗由 Blender 和操作系统提供，未穷举所有输入法、焦点时序或平台。
 - 第三方插件自身崩溃、外部偏好保存失败、备份磁盘写满，以及多个进程并发写入同一配置，超出本扩展可自动恢复的范围。若异常的注销使 Blender 状态不一致，请重启 Blender，不要反复强制卸载。
 
 ### 许可证
